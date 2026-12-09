@@ -191,6 +191,7 @@ const providerConfigs: Record<string, ProviderConfig[]> = {
         { id: 'getgoapi', name: 'NewRouter API', models: ['gemini-3-flash-preview', 'gpt-5.4'] },
         { id: 'gemini', name: 'Google Gemini', models: ['gemini-1.5-pro', 'gemini-3-flash-preview'] },
         { id: 'doubao', name: '火山引擎', models: ['doubao-pro-32k', 'doubao-lite-32k'] },
+        { id: 'minimax', name: 'MiniMax', models: ['MiniMax-M4'] },
     ],
     image: [
         { id: 'volcengine', name: '火山引擎', models: ['doubao-seedream-4-5-251128', 'doubao-seedream-4-0-250828'] },
@@ -297,6 +298,7 @@ const handleProviderChange = () => {
             getgoapi: 'https://www.zdom.cn/v1',
             gemini: 'https://generativelanguage.googleapis.com/v1beta',
             doubao: 'https://ark.cn-beijing.volces.com/api/v3',
+            minimax: 'https://api.minimax.cn/v1',
         },
         image: {
             volcengine: 'https://ark.cn-beijing.volces.com/api/v3',
