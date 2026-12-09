@@ -140,11 +140,12 @@ func HandleGeneratePropImageTask(ctx context.Context, t *asynq.Task) error {
 			}
 		}
 
+		aiConfig.SelectMiniMaxImage(providerName, modelName)
+
 		console.Success(fmt.Sprintf("任务[%d] - 成功挂载数据库 AI 图片配置: Provider=%s, Model=%s", p.AsyncTaskID, providerName, modelName))
 	} else {
 		console.Warning(fmt.Sprintf("任务[%d] - 未命中数据库 AI 图片配置，将降级使用 .env 默认配置", p.AsyncTaskID))
 	}
-	aiProvider := openai.NewProvider(aiConfig)
 
 	// 4. 构造 Prompt 并调用 AI
 	taskModel.UpdateProgress(40)
@@ -182,10 +183,10 @@ func HandleGeneratePropImageTask(ctx context.Context, t *asynq.Task) error {
 
 	console.Success(fmt.Sprintf("任务[%d] - Sending prompt: %s", p.AsyncTaskID, enhancedPrompt))
 
-	urls, err := aiProvider.GenerateImage(req)
+	urls, err := generateJobImage(ctx, aiConfig, req)
 	if err != nil {
 		taskModel.MarkAsFailed(err)
-		return err
+		return imageJobError(aiConfig, err)
 	}
 	if len(urls) == 0 {
 		taskModel.MarkAsFailed(fmt.Errorf("no images generated"))
@@ -206,7 +207,7 @@ func HandleGeneratePropImageTask(ctx context.Context, t *asynq.Task) error {
 
 	if saveErr != nil {
 		taskModel.MarkAsFailed(fmt.Errorf("save image failed: %v", saveErr))
-		return saveErr
+		return imageJobError(aiConfig, saveErr)
 	}
 
 	finalURL := localPath // 相对路径
@@ -229,7 +230,7 @@ func HandleGeneratePropImageTask(ctx context.Context, t *asynq.Task) error {
 
 	if err != nil {
 		taskModel.MarkAsFailed(fmt.Errorf("db update failed: %v", err))
-		return err
+		return imageJobError(aiConfig, err)
 	}
 
 	// 7. 完成

@@ -4,6 +4,8 @@ package openai
 type Config struct {
 	Provider string // "openai", "gemini", "doubao" 或 "getgoapi"
 
+	miniMaxImage bool
+
 	// OpenAI 配置
 	OpenAIBaseURL    string
 	OpenAIKey        string
