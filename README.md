@@ -163,6 +163,10 @@ VITE_API_URL_PREFIX=/admin/v1
 
 AI 服务相关 Key 可按实际 provider 填写，例如 `OPENAI_API_KEY`、`GETGOAPI_API_KEY`、`VOLCES_API_KEY`、`MINIMAX_API_KEY`。
 
+### MiniMax H3 image generation
+
+In the image model settings, select MiniMax and choose `MiniMax-H3-Image` or `MiniMax-H3-Image-Highspeed`. Use the base URL for your API key: `https://api.minimax.io/v1` (global) or `https://api.minimax.cn/v1` (China). The connection test generates a billable image.
+
 ## 创作链路
 
 1. 创建短剧项目。

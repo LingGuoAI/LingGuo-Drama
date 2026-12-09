@@ -1,5 +1,7 @@
 import { request } from "@/utils/request";
 
+export const miniMaxImageModels = ["MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"];
+
 // @Tags AiConfig
 // @Summary 创建AI服务配置
 // @Security ApiKeyAuth
@@ -103,11 +105,12 @@ export const testTextConfig = (data: any) => {
 // @Summary 测试生图大模型配置连通性
 // @Router /tasks/testImageConfig [post]
 export const testImageConfig = (data: any) => {
+  const isMiniMax = data.provider === "minimax" && miniMaxImageModels.includes(data.model?.[0]);
   return request.post({
     url: "/tasks/testImageConfig",
     data,
-    timeout: 60000,
-  });
+    timeout: isMiniMax ? 12 * 60 * 1000 : 60000,
+  }, isMiniMax ? { retry: { count: 0, delay: 0 } } : undefined);
 };
 
 // @Tags AiConfig

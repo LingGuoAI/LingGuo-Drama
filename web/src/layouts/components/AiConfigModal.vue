@@ -127,6 +127,7 @@ import {
     deleteAiConfig,
     testTextConfig,
     testImageConfig,
+    miniMaxImageModels,
     testVideoConfig
 } from '@/api/ai_config';
 
@@ -193,6 +194,7 @@ const providerConfigs: Record<string, ProviderConfig[]> = {
         { id: 'doubao', name: '火山引擎', models: ['doubao-pro-32k', 'doubao-lite-32k'] },
     ],
     image: [
+        { id: 'minimax', name: 'MiniMax', models: miniMaxImageModels },
         { id: 'volcengine', name: '火山引擎', models: ['doubao-seedream-4-5-251128', 'doubao-seedream-4-0-250828'] },
         { id: 'getgoapi', name: 'NewRouter API', models: ['doubao-seedream-4-5-251128', 'dall-e-3'] },
         { id: 'openai', name: 'OpenAI', models: ['dall-e-3'] },
@@ -299,6 +301,7 @@ const handleProviderChange = () => {
             doubao: 'https://ark.cn-beijing.volces.com/api/v3',
         },
         image: {
+            minimax: 'https://api.minimax.io/v1',
             volcengine: 'https://ark.cn-beijing.volces.com/api/v3',
             getgoapi: 'https://www.zdom.cn/v1',
             openai: 'https://api.openai.com/v1',

@@ -827,6 +827,9 @@ func buildTestAiConfig(req TestConfigReq, serviceType string) openai.Config {
 			aiConfig.OpenAIModel = modelName
 		}
 	}
+	if serviceType == "image" {
+		aiConfig.SelectMiniMaxImage(providerName, modelName)
+	}
 	return aiConfig
 }
 

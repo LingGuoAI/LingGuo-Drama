@@ -140,11 +140,12 @@ func HandleGenerateImage(ctx context.Context, t *asynq.Task) error {
 			}
 		}
 
+		aiConfig.SelectMiniMaxImage(providerName, modelName)
+
 		console.Success(fmt.Sprintf("任务[%d] - 成功挂载数据库 AI 图片配置: Provider=%s, Model=%s", p.AsyncTaskID, providerName, modelName))
 	} else {
 		console.Warning(fmt.Sprintf("任务[%d] - 未命中数据库 AI 图片配置，将降级使用 .env 默认配置", p.AsyncTaskID))
 	}
-	aiProvider := openai.NewProvider(aiConfig)
 
 	// 3. 请求 AI 生图
 	taskModel.UpdateProgress(40)
@@ -154,11 +155,11 @@ func HandleGenerateImage(ctx context.Context, t *asynq.Task) error {
 		Size:   "1024x1024",
 	}
 
-	urls, err := aiProvider.GenerateImage(req)
+	urls, err := generateJobImage(ctx, aiConfig, req)
 	if err != nil {
 		console.Error(fmt.Sprintf("AI 生图失败: %v", err))
 		taskModel.MarkAsFailed(err)
-		return err
+		return imageJobError(aiConfig, err)
 	}
 
 	if len(urls) == 0 {
@@ -184,7 +185,7 @@ func HandleGenerateImage(ctx context.Context, t *asynq.Task) error {
 
 	if saveErr != nil {
 		taskModel.MarkAsFailed(fmt.Errorf("save image locally failed: %v", saveErr))
-		return saveErr
+		return imageJobError(aiConfig, saveErr)
 	}
 
 	// 拼接完整的访问 URL (假设你的静态资源挂载在 /uploads 下)
@@ -206,7 +207,7 @@ func HandleGenerateImage(ctx context.Context, t *asynq.Task) error {
 
 	if err != nil {
 		taskModel.MarkAsFailed(fmt.Errorf("db update failed: %v", err))
-		return err
+		return imageJobError(aiConfig, err)
 	}
 
 	// 6. 任务完成

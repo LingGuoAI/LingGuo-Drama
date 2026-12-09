@@ -15,8 +15,9 @@ import (
 )
 
 var (
-	globalHTTPClient *http.Client
-	once             sync.Once
+	globalHTTPClient       *http.Client
+	miniMaxImageHTTPClient *http.Client
+	once                   sync.Once
 )
 
 func initGlobalHTTPClient() {
@@ -31,6 +32,13 @@ func initGlobalHTTPClient() {
 		MaxIdleConns:          100,
 		TLSHandshakeTimeout:   30 * time.Second,
 		ResponseHeaderTimeout: 120 * time.Second,
+	}
+	imageTransport := apiTransport.Clone()
+	imageTransport.ResponseHeaderTimeout = 11 * time.Minute
+	miniMaxImageHTTPClient = &http.Client{
+		Transport:     imageTransport,
+		Timeout:       11 * time.Minute,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	globalHTTPClient = &http.Client{
 		Timeout:   300 * time.Second,
@@ -53,6 +61,9 @@ func NewProviderWithTimeout(cfg Config, timeout time.Duration) Provider {
 }
 
 func newProvider(cfg Config, client *http.Client) Provider {
+	if cfg.IsMiniMaxImage() {
+		return &miniMaxImageClient{config: cfg, client: miniMaxImageHTTPClient}
+	}
 	switch cfg.Provider {
 	case "getgoapi":
 		return &GetGoAPIClient{Config: cfg, client: client}
